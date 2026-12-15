@@ -88,8 +88,11 @@ HORARIO = {"manha": "logo de manhã, antes do café", "tarde": "na pausa da tard
 
 
 @lru_cache(maxsize=1)
-def dias() -> list[dict]:
-    p = base() / "dias.jsonl"
+def dias(tema: str = "") -> list[dict]:
+    """Dias do miolo: o do tema (miolo/dias_<tema>.jsonl, spec 107) ou o antigo, único."""
+    p = base() / "miolo" / f"dias_{tema}.jsonl"
+    if not tema or not p.exists():
+        p = base() / "dias.jsonl"
     if not p.exists():
         return []
     return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -118,7 +121,7 @@ def previa(lead: dict) -> dict:
     m = MOMENTOS[_momento(lead)]
     ref, ideia = m["versos"][0]
     a, b = _dias_do_mes(m["mes"])
-    dia = next((d for d in dias() if d.get("n") == a), None)
+    dia = next((d for d in dias(trilhas.tema(lead["respostas"])) if d.get("n") == a), None)
     trecho = ""
     if dia:
         frases = dia["reflexao"].split(". ")
@@ -195,6 +198,20 @@ def html_trilha(r: dict) -> str:
             f'para ler no primeiro dia e voltar sempre que precisar, junto com o devocional diário.</p>{meses}</section>')
 
 
+def miolo_de(r: dict) -> Path:
+    """PDF do miolo para o tema e a tradição da pessoa; sem ele, o miolo antigo (único)."""
+    p = base() / "miolo" / f"{trilhas.tema(r)}_{trilhas.tradicao(r)}.pdf"
+    return p if p.exists() else base() / "Devocional-2027-365-dias-com-Deus.pdf"
+
+
+def html_trilha_resumo(r: dict) -> str:
+    tm = trilhas.TEMAS[trilhas.tema(r)]
+    linhas = "".join(f'<tr><td class="d">{MESES[i].capitalize()}</td><td>{e(m[0])} · <i>{e(m[1])}</i></td></tr>'
+                     for i, m in enumerate(tm["meses"]))
+    return (f'<section class="q"><p class="k">Trilha do ano</p><h2>{e(tm["nome"])}</h2><p>{e(tm["sub"])}. Cada mês abre com '
+            f'uma página do tema e segue com um devocional por dia, uma página para cada dia do ano.</p><table>{linhas}</table></section>')
+
+
 def paginas_pessoais(lead: dict) -> str:
     nome = _nome(lead)
     primeiro = nome.split()[0].title()
@@ -224,7 +241,7 @@ pergunta. Se perder um dia, não volte para recuperar: siga do dia de hoje.</p>
 {html_tradicao(r)}
 <section class="q"><p class="k">Promessas para o seu momento</p><h2>8 versículos para {e(m['nome'])}</h2>{versos}
 <p class="mini">Leia cada passagem na sua Bíblia. Aqui está a ideia com as nossas palavras.</p></section>
-{html_trilha(r)}
+{html_trilha_resumo(r) if miolo_de(r).parent.name == "miolo" else html_trilha(r)}
 <section class="q"><p class="k">Seu plano de leitura</p><h2>Onde ir quando precisar</h2>
 <p>Além do dia a dia, estes são os meses do devocional para cada situação. Volte a eles quando precisar.</p>
 <table>{linhas}</table></section>
@@ -243,10 +260,11 @@ def pdf_pessoal(lead: dict) -> bytes:
     w = PdfWriter()
     for pg in PdfReader(io.BytesIO(frente)).pages:
         w.add_page(pg)
-    miolo = base() / "Devocional-2027-365-dias-com-Deus.pdf"
+    miolo = miolo_de(lead["respostas"])
     if not miolo.exists():
         raise RuntimeError("miolo do devocional ausente em " + str(miolo))
-    for pg in PdfReader(str(miolo)).pages[1:]:  # a capa genérica sai; entra a capa com o nome
+    pula = 0 if miolo.parent.name == "miolo" else 1  # o miolo antigo traz capa genérica; o novo começa em janeiro
+    for pg in PdfReader(str(miolo)).pages[pula:]:
         w.add_page(pg)
     out = io.BytesIO()
     w.write(out)

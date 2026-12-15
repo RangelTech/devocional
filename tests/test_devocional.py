@@ -102,3 +102,21 @@ def test_quiz_pergunta_tema_e_tradicao():
 def test_prompt_companheiro_segue_tradicao():
     p = conteudo.prompt_companheiro({"respostas": dict(RESP, tradicao="catolica", tema="financas"), "dados": {}})
     assert "católica" in p and "finanças" in p and "critique outra igreja" in p
+
+
+def test_miolo_por_tema_e_tradicao(base):
+    from pypdf import PdfReader, PdfWriter
+    m = base / "miolo"; m.mkdir()
+    w = PdfWriter()
+    for _ in range(7):
+        w.add_blank_page(420, 595)
+    w.write(str(m / "casal_catolica.pdf"))
+    (m / "dias_casal.jsonl").write_text(json.dumps({"n": 152, "titulo": "Juntos", "referencia": "Eclesiastes 4:12", "reflexao": "Um. Dois. Três.",
+                                                    "data": "2027-06-01"}, ensure_ascii=False) + "\n", encoding="utf-8")
+    conteudo.dias.cache_clear()
+    lead = {"respostas": dict(RESP, tema="casal", tradicao="catolica"), "dados": {}}
+    assert conteudo.miolo_de(lead["respostas"]).name == "casal_catolica.pdf"
+    assert conteudo.miolo_de(dict(RESP, tema="financas")).name.startswith("Devocional-2027")  # sem o novo, cai no antigo
+    total = len(PdfReader(io.BytesIO(conteudo.pdf_pessoal(lead))).pages)
+    assert total >= 7 + 5 and "Juntos" in conteudo.previa(lead)["texto"]
+    assert "uma página para cada dia" in conteudo.paginas_pessoais(lead)
