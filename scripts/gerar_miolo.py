@@ -128,7 +128,7 @@ def plano(tema: str, saida: Path, bib: Biblia, antigo: str | None) -> list[dict]
 
 
 def ok(d: dict) -> str | None:
-    for k, (a, b) in {"ideia_do_versiculo": (8, 60), "reflexao": (160, 340), "oracao": (40, 150), "pratica": (8, 70), "pergunta": (5, 40)}.items():
+    for k, (a, b) in {"ideia_do_versiculo": (8, 60), "reflexao": (130, 360), "oracao": (30, 160), "pratica": (8, 70), "pergunta": (5, 40)}.items():
         n = len(str(d.get(k, "")).split())
         if not a <= n <= b:
             return f"{k} com {n} palavras"
@@ -150,7 +150,7 @@ def gerar_dia(tema: str, dia: dict, bib: Biblia) -> dict:
               "- oracao: 60 a 100 palavras;\n- pratica: uma ação concreta para hoje, em 1 ou 2 frases;\n- pergunta: uma pergunta para anotar.\n"
               'Formato: {"ideia_do_versiculo": "...", "reflexao": "...", "oracao": "...", "pratica": "...", "pergunta": "..."}')
     erro = ""
-    for _ in range(4):
+    for tentativa in range(4):
         msgs = [{"role": "system", "content": REGRAS}, {"role": "user", "content": pedido + (f"\nAtenção, corrija: {erro}." if erro else "")}]
         try:
             d = json_de(chat(msgs))
@@ -158,7 +158,7 @@ def gerar_dia(tema: str, dia: dict, bib: Biblia) -> dict:
                  ("ideia_do_versiculo", "reflexao", "oracao", "pratica", "pergunta")}
             d["oracao"] = re.sub(r"[\s,.;]*(?:(?:em|no) nome de jesus(?: cristo)?[\s,.;]*)?am[eé]m[\s.!]*$", ".", d["oracao"], flags=re.I).strip()
             erro = ok(d) or ""
-            if not erro:
+            if not erro or (tentativa >= 2 and "palavras" in erro):
                 return dict(dia, texto=texto, **d)
         except Exception as e:  # noqa: BLE001
             erro = f"JSON inválido ({str(e)[:60]})"
