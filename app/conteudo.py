@@ -81,7 +81,7 @@ MOMENTOS = {
         ("Ezequiel 36:26", "Deus troca o coração de pedra por um coração de carne."),
         ("Joel 2:25", "Deus restitui os anos que foram perdidos.")]},
 }
-PARA_QUEM = {"eu": "você", "casal": "você e quem você ama", "familia": "você e a sua família"}
+PARA_QUEM = {"eu": "você", "casal": "você e quem você ama", "familia": "você e a sua família", "presente": "você, com carinho, por alguém que ama você"}
 HORARIO = {"manha": "logo de manhã, antes do café", "tarde": "na pausa da tarde", "noite": "à noite, antes de dormir"}
 
 
@@ -181,7 +181,7 @@ def paginas_pessoais(lead: dict) -> str:
 <div class="para">Este devocional pertence a</div><div class="nome">{e(nome.title())}</div>
 <div class="rod">Edição pessoal · preparada em {dt.date.today():%d/%m/%Y}</div></section>
 <section class="q"><p class="k">Para você</p><h2>{e(primeiro)}, este ano é com Ele</h2>
-<p>Este devocional foi preparado para {e(quem)}. Você contou que está passando por um tempo de <b>{e(m['nome'])}</b>. Deus não
+<p>Este devocional foi preparado para {e(quem)}. {"Quem te deu este presente contou" if r.get("para_quem") == "presente" else "Você contou"} que está passando por um tempo de <b>{e(m['nome'])}</b>. Deus não
 ignora o que pesa no seu coração, e por isso as próximas páginas começam por aí: oito promessas escolhidas para este momento.</p>
 <p>Separe cinco minutos {e(hora)}. Leia a passagem na sua Bíblia, depois a reflexão do dia, faça a oração e anote a resposta da
 pergunta. Se perder um dia, não volte para recuperar: siga do dia de hoje.</p>

@@ -10,7 +10,7 @@
    {"e": "✦", "t": "Dinheiro e trabalho", "v": "financas"}, {"e": "✚", "t": "Saúde, minha ou de alguém", "v": "saude"},
    {"e": "♡", "t": "Saudade de quem partiu", "v": "luto"}, {"e": "☀", "t": "Quero recomeçar", "v": "recomeco"}]},
   {"id": "para_quem", "tipo": "escolha", "pergunta": "Para quem é este devocional?", "opcoes": [
-   {"t": "Para mim", "v": "eu"}, {"t": "Para mim e o meu cônjuge", "v": "casal"}, {"t": "Para a minha família", "v": "familia"}]},
+   {"t": "Para mim", "v": "eu"}, {"t": "Para mim e o meu cônjuge", "v": "casal"}, {"t": "Para a minha família", "v": "familia"}, {"t": "Para dar de presente (Natal, aniversário)", "v": "presente"}]},
   {"id": "frequencia", "tipo": "escolha", "pergunta": "Como está a sua vida de oração hoje?", "opcoes": [
    {"t": "Oro todo dia", "v": "todo_dia"}, {"t": "Oro às vezes", "v": "as_vezes"}, {"t": "Quero voltar a orar", "v": "voltar"}]},
   {"id": "horario", "tipo": "escolha", "pergunta": "Qual o melhor horário para os seus 5 minutos com Deus?", "opcoes": [
