@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
 from app import conteudo
+from produtos_core import ia_zap
 from produtos_core.funil import Cakto, Funil, Oferta, registrar
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -65,6 +66,7 @@ def criar_app(dados: str | None = None, cakto: Cakto | None = None) -> FastAPI:
               whatsapp_suporte="5562999671998")
     registrar(app, f)
     app.state.funil = f
+    ia_zap.ligar(app, f, 7200002, conteudo.prompt_companheiro, "DEVOCIONAL", "DEVOCIONAL_ZAP")
 
     @app.get("/health")
     def saude():

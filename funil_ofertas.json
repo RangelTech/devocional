@@ -11,11 +11,20 @@
    "preco": 9.9,
    "oferta_cakto": "gms5u9w",
    "descricao": "52 encontros a dois, um por semana: leitura, conversa, desafio e oração."
+  },
+  "zap": {
+   "nome": "Companheiro de fé no WhatsApp",
+   "preco": 14.9,
+   "oferta_cakto": "j96whio",
+   "recorrente": true,
+   "descricao": "Converse com a IA a qualquer hora: dúvida da Bíblia, oração para o seu momento, conselho e o versículo do dia. 30 dias; renova por Pix só se você quiser."
   }
  },
  "_combos": {
   "devocional": {
-   "casais": "gms5u9w"
+   "casais": "gms5u9w",
+   "zap": "32wq8oo",
+   "casais+zap": "zsh4mo7"
   }
  }
 }

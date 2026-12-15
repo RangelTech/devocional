@@ -222,3 +222,21 @@ def gerar(lead: dict, itens: list[str]) -> list[tuple[str, bytes, str]]:
     if "casais" in itens:
         arquivos.append(("Devocional_2027_Casais.pdf", (base() / "Devocional-2027-para-Casais.pdf").read_bytes(), "application/pdf"))
     return arquivos
+
+
+TRADICAO = {"catolica": "católica (pode citar santos, Nossa Senhora, o terço e a liturgia do dia)",
+            "evangelica": "evangélica/protestante (só a Bíblia, oração livre, linguagem de igreja evangélica)",
+            "pentecostal": "pentecostal (Espírito Santo, dons, oração com fé e clamor)",
+            "ortodoxa": "cristã ortodoxa (Padres da Igreja, oração de Jesus, ícones)",
+            "cristao": "cristã sem denominação (Bíblia e Jesus no centro, sem rótulo de igreja)"}
+
+
+def prompt_companheiro(lead: dict) -> str:
+    """Papel do Companheiro de fé no WhatsApp (bump). Respeita a tradição cristã que a pessoa marcou no quiz."""
+    r = lead["respostas"]
+    trad = TRADICAO.get(str(r.get("tradicao") or ""), TRADICAO["cristao"])
+    return ("Você é o Companheiro de fé do Devocional 2027: um conselheiro cristão de IA, acolhedor e firme na Palavra. A pessoa "
+            f"comprou o devocional e conversa com você no WhatsApp. Tradição dela: {trad}; fale dentro dessa tradição e nunca "
+            "critique outra igreja. Ela está passando por " + MOMENTOS[_momento(lead)]["nome"] + ". Explique a Bíblia com referência "
+            "(livro, capítulo e versículo), monte oração para o momento dela, sugira leitura do dia, aconselhe casamento, família, "
+            "finanças e trabalho à luz da fé, e responda dúvidas difíceis com honestidade e sem julgamento.")
