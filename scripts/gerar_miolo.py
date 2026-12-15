@@ -52,15 +52,15 @@ Responda SOMENTE com um objeto JSON válido, sem comentários e sem markdown."""
 
 
 def chat(msgs: list[dict], max_tokens: int = 1400, temp: float = 0.8) -> str:
-    for tentativa in range(5):
+    for tentativa in range(8):
         try:
             r = httpx.post(LLM + "/chat/completions", headers={"Authorization": f"Bearer {CHAVE}"}, timeout=300,
                            json={"model": "hermes-produtos", "messages": msgs, "max_tokens": max_tokens, "temperature": temp})
             r.raise_for_status()
             return r.json()["choices"][0]["message"]["content"] or ""
         except Exception as e:  # noqa: BLE001
-            print("  llm falhou:", str(e)[:120], flush=True)
-            time.sleep(10 * (tentativa + 1))
+            print("  llm falhou:", str(e)[:90], flush=True)
+            time.sleep(60 if "429" in str(e) else 15 * (tentativa + 1))
     raise RuntimeError("LLM indisponível")
 
 
@@ -118,11 +118,13 @@ def plano(tema: str, saida: Path, bib: Biblia, antigo: str | None) -> list[dict]
         p = [{"n": d["n"], "data": d["data"], "titulo": d["titulo"], "referencia": d["referencia"],
               "mes": int(d["data"][5:7])} for d in dias]
     else:
-        usados: set[str] = set()
-        p = []
-        for mes in range(1, 13):
+        parcial = saida / f"plano_{tema}_parcial.json"
+        p = json.loads(parcial.read_text(encoding="utf-8")) if parcial.exists() else []
+        usados: set[str] = {d["referencia"] for d in p}
+        for mes in range(max([d["mes"] for d in p], default=0) + 1, 13):
             print(f"plano {tema} mês {mes}", flush=True)
             p += plano_mes(tema, mes, usados, bib)
+            parcial.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
     arq.write_text(json.dumps(p, ensure_ascii=False, indent=0), encoding="utf-8")
     return p
 
@@ -166,15 +168,62 @@ def gerar_dia(tema: str, dia: dict, bib: Biblia) -> dict:
     raise RuntimeError(f"dia {dia['n']} reprovado: {erro}")
 
 
+CAMPOS = ("ideia_do_versiculo", "reflexao", "oracao", "pratica", "pergunta")
+
+
+def _limpa(d: dict) -> dict:
+    d = {k: str(d.get(k, "")).replace("\\n", "\n").strip() for k in CAMPOS}
+    d["oracao"] = re.sub(r"[\s,.;]*(?:(?:em|no) nome de jesus(?: cristo)?[\s,.;]*)?am[eé]m[\s.!]*$", ".", d["oracao"], flags=re.I).strip()
+    return d
+
+
+def gerar_lote(tema: str, lote: list[dict], bib: Biblia) -> list[dict]:
+    """Três dias numa chamada só (menos requisições ao Hermes). Dia reprovado volta sozinho em gerar_dia."""
+    mtit = trilhas.TEMAS[tema]["meses"][lote[0]["mes"] - 1][0]
+    blocos = "\n".join(f"DIA {d['n']} ({d['data']}) · título: {d['titulo']} · passagem {d['referencia']}: \"{bib.texto(d['referencia'])}\""
+                       for d in lote)
+    pedido = (f"{VOZ[tema]}\nLivro: {trilhas.TEMAS[tema]['nome']}. Tema do mês: \"{mtit}\".\n{blocos}\n"
+              "Para CADA dia escreva: ideia_do_versiculo (1 frase), reflexao (200 a 260 palavras, 3 parágrafos separados por \\n\\n, "
+              "com exemplo concreto do dia a dia), oracao (60 a 100 palavras), pratica (1 ou 2 frases), pergunta (1 frase). "
+              'Formato: {"dias": [{"n": <número do dia>, "ideia_do_versiculo": "...", "reflexao": "...", "oracao": "...", "pratica": "...", "pergunta": "..."}]}')
+    try:
+        brutos = json_de(chat([{"role": "system", "content": REGRAS}, {"role": "user", "content": pedido}], 4200))["dias"]
+    except Exception as e:  # noqa: BLE001
+        print("  lote ruim:", str(e)[:80], flush=True)
+        brutos = []
+    por_n = {int(b.get("n", -1)): b for b in brutos if isinstance(b, dict)}
+    saida = []
+    for d in lote:
+        b = por_n.get(d["n"])
+        if b:
+            c = _limpa(b)
+            erro = ok(c)
+            if not erro or ("palavras" in erro and "reflexao" not in erro):
+                saida.append(dict(d, texto=bib.texto(d["referencia"]), **c))
+                continue
+            print(f"  dia {d['n']} do lote: {erro}", flush=True)
+        saida.append(gerar_dia(tema, d, bib))
+    return saida
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tema", required=True, choices=list(trilhas.TEMAS))
+    ap.add_argument("--tema", required=True, action="append", choices=list(trilhas.TEMAS))
     ap.add_argument("--biblia", required=True)
     ap.add_argument("--saida", required=True)
     ap.add_argument("--antigo")
     ap.add_argument("--paralelo", type=int, default=3)
     ap.add_argument("--so", type=int, default=0, help="gera só os N primeiros dias (teste)")
     a = ap.parse_args()
+    for tema in a.tema:
+        try:
+            rodar(tema, a)
+        except Exception as e:  # noqa: BLE001
+            print(f"TEMA {tema} parou: {e}", flush=True)
+
+
+def rodar(tema: str, a) -> None:
+    a = argparse.Namespace(**{**vars(a), "tema": tema})
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
     bib = Biblia(a.biblia)
@@ -184,18 +233,20 @@ def main():
     fila = [d for d in p if d["n"] not in prontos][: a.so or None]
     print(f"{a.tema}: {len(prontos)} prontos, {len(fila)} na fila", flush=True)
     falhas = []
+    lotes = [fila[i:i + 3] for i in range(0, len(fila), 3)]
     with cf.ThreadPoolExecutor(a.paralelo) as ex:
-        futs = {ex.submit(gerar_dia, a.tema, d, bib): d for d in fila}
+        futs = {ex.submit(gerar_lote, a.tema, lt, bib): lt for lt in lotes}
         for f in cf.as_completed(futs):
             try:
-                d = f.result()
+                feitos = f.result()
             except Exception as e:  # noqa: BLE001
-                falhas.append(futs[f]["n"])
+                falhas += [d["n"] for d in futs[f]]
                 print("FALHA", e, flush=True)
                 continue
             with TRAVA, open(arq, "a", encoding="utf-8") as o:
-                o.write(json.dumps(d, ensure_ascii=False) + "\n")
-            print(f"ok {a.tema} dia {d['n']}", flush=True)
+                for d in feitos:
+                    o.write(json.dumps(d, ensure_ascii=False) + "\n")
+            print(f"ok {a.tema} dias {[d['n'] for d in feitos]}", flush=True)
     print(f"fim {a.tema}: falhas {sorted(falhas)}", flush=True)
 
 
