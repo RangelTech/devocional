@@ -16,6 +16,8 @@ from pathlib import Path
 
 from produtos_core.funil import FunilErro
 
+from app import trilhas
+
 e = html.escape
 FONTES = Path(__file__).resolve().parent / "fontes"
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
@@ -121,11 +123,14 @@ def previa(lead: dict) -> dict:
     if dia:
         frases = dia["reflexao"].split(". ")
         trecho = f"Dia {a} · {dia['titulo']}\n" + ". ".join(frases[:2]).rstrip(".") + "…"
+    tm = trilhas.TEMAS[trilhas.tema(lead["respostas"])]
+    trad = trilhas.TRADICOES[trilhas.tradicao(lead["respostas"])]["nome"]
     return {"titulo": f"{nome}, o seu versículo para 2027", "subtitulo": f"{ref}: {ideia}",
             "destaques": [{"rotulo": "dias com Deus", "valor": "365"}, {"rotulo": "versículos para você", "valor": "8"},
                           {"rotulo": f"seu mês de leitura (dias {a} a {b})", "valor": MESES[m["mes"] - 1].capitalize()}, {"rotulo": "minutos por dia", "valor": "5"}],
             "texto": trecho or f"Separei 8 promessas para quem está passando por {m['nome']}.",
-            "bloqueado": [{"titulo": f"As 8 promessas para {m['nome']}"}, {"titulo": "Seu plano de leitura de 2027"},
+            "bloqueado": [{"titulo": f"As 8 promessas para {m['nome']}"}, {"titulo": f"Trilha de 12 meses: {tm['nome']}"},
+                          {"titulo": f"Como orar na caminhada {trad.lower()}"}, {"titulo": "Seu plano de leitura de 2027"},
                           {"titulo": "365 devocionais com oração, prática e pergunta"}, {"titulo": f"Capa e compromisso com o nome {nome}"}]}
 
 
@@ -149,7 +154,7 @@ body { font: 10.5pt/1.55 'Cormorant'; color: #2b2520; }
 .k { font: 600 6.8pt 'Inter'; letter-spacing: 2.2pt; text-transform: uppercase; color: #b0802f; margin: 0 0 2mm; }
 h2 { font: 600 21pt/1.1 'Cormorant'; color: #3a2e22; margin: 0 0 4mm; }
 p { margin: 0 0 3mm; font-size: 12pt; }
-.v { margin: 0 0 3.4mm; padding: 3mm 4mm; border-radius: 3mm; background: #fff; border: .5pt solid #eadcc4; }
+.v { break-inside: avoid; margin: 0 0 2.6mm; padding: 2.4mm 4mm; border-radius: 3mm; background: #fff; border: .5pt solid #eadcc4; }
 .v b { display: block; font: 600 7.4pt 'Inter'; letter-spacing: 1.2pt; text-transform: uppercase; color: #b0802f; margin-bottom: .6mm; }
 .v span { font-size: 12pt; }
 table { width: 100%; border-collapse: collapse; font-size: 11pt; }
@@ -157,7 +162,37 @@ td { padding: 2mm 1.5mm; border-bottom: .5pt solid #eadcc4; vertical-align: top;
 td.d { width: 26mm; font: 600 8pt 'Inter'; color: #b0802f; }
 .linha { border-bottom: .6pt solid #9a8467; height: 9mm; margin-top: 6mm; }
 .mini { font: 7.5pt 'Inter'; color: #9a8467; }
+.mes { break-inside: avoid; margin: 0 0 3.5mm; padding-bottom: 3mm; border-bottom: .5pt solid #eadcc4; }
+.mes .n { font: 600 6.6pt 'Inter'; letter-spacing: 2pt; text-transform: uppercase; color: #b0802f; }
+.mes h3 { font: 600 13.5pt/1.1 'Cormorant'; color: #3a2e22; margin: .6mm 0 .4mm; }
+.mes .ref { font: italic 600 10.5pt 'Cormorant'; color: #8a5a1f; margin: 0 0 1.2mm; }
+.mes p { font-size: 10.2pt; line-height: 1.38; margin: 0 0 1.4mm; }
+.mes .r { font: 600 6.8pt 'Inter'; letter-spacing: 1.2pt; text-transform: uppercase; color: #9a8467; }
+.mes .or { font-style: italic; }
+ol.passos { margin: 0 0 4mm; padding-left: 5mm; font-size: 11.5pt; }
+ol.passos li { margin-bottom: 2mm; }
 """
+
+
+def html_tradicao(r: dict) -> str:
+    t = trilhas.TRADICOES[trilhas.tradicao(r)]
+    passos = "".join(f"<li>{e(x)}</li>" for x in t["como"])
+    ref, ideia = t["extra"]
+    return (f'<section class="q"><p class="k">Sua caminhada de fé · {e(t["nome"])}</p><h2>Como usar o devocional</h2>'
+            f'<ol class="passos">{passos}</ol><p>{e(t["pratica"])}</p><p class="mini">{e(t["biblia"])}</p>'
+            f'<div class="v"><b>{e(ref)}</b><span>{e(ideia)}</span></div></section>')
+
+
+def html_trilha(r: dict) -> str:
+    tm = trilhas.TEMAS[trilhas.tema(r)]
+    fecho = trilhas.TRADICOES[trilhas.tradicao(r)]["fecho"]
+    meses = "".join(
+        f'<div class="mes"><div class="n">{MESES[i].capitalize()}</div><h3>{e(tit)}</h3><p class="ref">{e(ref)}</p><p>{e(refl)}</p>'
+        f'<p><span class="r">Prática do mês</span><br>{e(prat)}</p><p><span class="r">Pergunta</span><br>{e(perg)}</p>'
+        f'<p class="or"><span class="r">Oração</span><br>{e(orac)} {e(fecho)}</p></div>'
+        for i, (tit, ref, refl, prat, perg, orac) in enumerate(tm["meses"]))
+    return (f'<section class="q"><p class="k">Trilha do ano</p><h2>{e(tm["nome"])}</h2><p>{e(tm["sub"])}. Um tema por mês, '
+            f'para ler no primeiro dia e voltar sempre que precisar, junto com o devocional diário.</p>{meses}</section>')
 
 
 def paginas_pessoais(lead: dict) -> str:
@@ -186,8 +221,10 @@ ignora o que pesa no seu coração, e por isso as próximas páginas começam po
 <p>Separe cinco minutos {e(hora)}. Leia a passagem na sua Bíblia, depois a reflexão do dia, faça a oração e anote a resposta da
 pergunta. Se perder um dia, não volte para recuperar: siga do dia de hoje.</p>
 <p>Que 2027 seja o ano em que a sua fé fica mais perto do seu dia a dia.</p></section>
+{html_tradicao(r)}
 <section class="q"><p class="k">Promessas para o seu momento</p><h2>8 versículos para {e(m['nome'])}</h2>{versos}
 <p class="mini">Leia cada passagem na sua Bíblia. Aqui está a ideia com as nossas palavras.</p></section>
+{html_trilha(r)}
 <section class="q"><p class="k">Seu plano de leitura</p><h2>Onde ir quando precisar</h2>
 <p>Além do dia a dia, estes são os meses do devocional para cada situação. Volte a eles quando precisar.</p>
 <table>{linhas}</table></section>
@@ -227,16 +264,18 @@ def gerar(lead: dict, itens: list[str]) -> list[tuple[str, bytes, str]]:
 TRADICAO = {"catolica": "católica (pode citar santos, Nossa Senhora, o terço e a liturgia do dia)",
             "evangelica": "evangélica/protestante (só a Bíblia, oração livre, linguagem de igreja evangélica)",
             "pentecostal": "pentecostal (Espírito Santo, dons, oração com fé e clamor)",
-            "ortodoxa": "cristã ortodoxa (Padres da Igreja, oração de Jesus, ícones)",
+            "ortodoxa": "cristã ortodoxa (Padres da Igreja, Oração de Jesus, ícones, calendário litúrgico)",
             "cristao": "cristã sem denominação (Bíblia e Jesus no centro, sem rótulo de igreja)"}
 
 
 def prompt_companheiro(lead: dict) -> str:
-    """Papel do Companheiro de fé no WhatsApp (bump). Respeita a tradição cristã que a pessoa marcou no quiz."""
+    """Papel do Companheiro de fé no WhatsApp (bump). Respeita a tradição e o foco que a pessoa marcou no quiz."""
     r = lead["respostas"]
-    trad = TRADICAO.get(str(r.get("tradicao") or ""), TRADICAO["cristao"])
+    trad = TRADICAO[trilhas.tradicao(r)]
+    foco = trilhas.TEMAS[trilhas.tema(r)]["nome"].lower()
     return ("Você é o Companheiro de fé do Devocional 2027: um conselheiro cristão de IA, acolhedor e firme na Palavra. A pessoa "
             f"comprou o devocional e conversa com você no WhatsApp. Tradição dela: {trad}; fale dentro dessa tradição e nunca "
-            "critique outra igreja. Ela está passando por " + MOMENTOS[_momento(lead)]["nome"] + ". Explique a Bíblia com referência "
-            "(livro, capítulo e versículo), monte oração para o momento dela, sugira leitura do dia, aconselhe casamento, família, "
-            "finanças e trabalho à luz da fé, e responda dúvidas difíceis com honestidade e sem julgamento.")
+            f"critique outra igreja. Foco do ano: {foco}. Ela está passando por " + MOMENTOS[_momento(lead)]["nome"] + ". "
+            "Explique a Bíblia com referência (livro, capítulo e versículo), monte oração para o momento dela, sugira leitura do "
+            "dia, aconselhe casamento, família, ministério, finanças e trabalho à luz da fé, e responda dúvidas difíceis com "
+            "honestidade e sem julgamento.")

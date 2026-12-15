@@ -77,3 +77,28 @@ def test_combo_casais_existe():
     extras = [k for k in of["devocional"] if k != "principal"]
     for k in extras:
         assert combos["devocional"].get(k)
+
+
+def test_trilha_por_tema_e_tradicao(base):
+    from app import trilhas
+    for t in trilhas.TEMAS.values():
+        assert len(t["meses"]) == 12 and len({m[1] for m in t["meses"]}) == 12
+    h = conteudo.paginas_pessoais({"respostas": dict(RESP, tema="casal", tradicao="catolica"), "dados": {}})
+    assert "Nós dois com Deus" in h and "Eclesiastes 4:12" in h and "Ave-Maria" in h and "Por Cristo, nosso Senhor" in h
+    h = conteudo.paginas_pessoais({"respostas": dict(RESP, tema="ministerio", tradicao="ortodoxa"), "dados": {}})
+    assert "Servir a Deus" in h and "Trisagion" in h and "santos pais" in h
+    h = conteudo.paginas_pessoais({"respostas": dict(RESP, tema="financas", tradicao="pentecostal"), "dados": {}})
+    assert "Provérbios 22:7" in h and "No poder do Espírito Santo" in h
+    assert trilhas.tema({"para_quem": "casal"}) == "casal" and trilhas.tradicao({}) == "cristao"
+
+
+def test_quiz_pergunta_tema_e_tradicao():
+    q = json.loads((RAIZ / "quizzes" / "devocional.json").read_text(encoding="utf-8"))
+    ops = {p["id"]: {o["v"] for o in p.get("opcoes", [])} for p in q["passos"]}
+    assert ops["tema"] == {"individual", "casal", "ministerio", "financas"}
+    assert ops["tradicao"] == {"catolica", "evangelica", "pentecostal", "ortodoxa", "cristao"}
+
+
+def test_prompt_companheiro_segue_tradicao():
+    p = conteudo.prompt_companheiro({"respostas": dict(RESP, tradicao="catolica", tema="financas"), "dados": {}})
+    assert "católica" in p and "finanças" in p and "critique outra igreja" in p

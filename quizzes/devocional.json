@@ -3,26 +3,243 @@
  "titulo_pagina": "Devocional 2027 com o seu nome | 365 dias com Deus",
  "descricao": "Responda 4 perguntas e receba o seu Devocional 2027 com versículos para o que você está vivendo.",
  "rodape": "Devocional 2027 · Rangel Tech · pagamento seguro pela Cakto",
- "capa": {"titulo": "O seu Devocional 2027, com o seu nome", "texto": "365 dias com Deus e 8 promessas escolhidas para o que você está vivendo agora. Responda 4 perguntas e veja o seu versículo para o ano.", "selos": ["Grátis para ver", "1 minuto", "PDF na hora"], "botao": "Ver o meu versículo", "nota": "Sem denominação: para toda família cristã"},
+ "capa": {
+  "titulo": "O seu Devocional 2027, com o seu nome",
+  "texto": "365 dias com Deus e 8 promessas escolhidas para o que você está vivendo agora. Responda 4 perguntas e veja o seu versículo para o ano.",
+  "selos": [
+   "Grátis para ver",
+   "1 minuto",
+   "PDF na hora"
+  ],
+  "botao": "Ver o meu versículo",
+  "nota": "Sem denominação: para toda família cristã"
+ },
  "passos": [
-  {"id": "momento", "tipo": "escolha", "pergunta": "O que mais pesa no seu coração neste fim de ano?", "ajuda": "Vou escolher as promessas para isso.", "opcoes": [
-   {"e": "☁", "t": "Ansiedade e preocupação", "v": "ansiedade"}, {"e": "⌂", "t": "A minha família", "v": "familia"},
-   {"e": "✦", "t": "Dinheiro e trabalho", "v": "financas"}, {"e": "✚", "t": "Saúde, minha ou de alguém", "v": "saude"},
-   {"e": "♡", "t": "Saudade de quem partiu", "v": "luto"}, {"e": "☀", "t": "Quero recomeçar", "v": "recomeco"}]},
-  {"id": "para_quem", "tipo": "escolha", "pergunta": "Para quem é este devocional?", "opcoes": [
-   {"t": "Para mim", "v": "eu"}, {"t": "Para mim e o meu cônjuge", "v": "casal"}, {"t": "Para a minha família", "v": "familia"}, {"t": "Para dar de presente (Natal, aniversário)", "v": "presente"}]},
-  {"id": "frequencia", "tipo": "escolha", "pergunta": "Como está a sua vida de oração hoje?", "opcoes": [
-   {"t": "Oro todo dia", "v": "todo_dia"}, {"t": "Oro às vezes", "v": "as_vezes"}, {"t": "Quero voltar a orar", "v": "voltar"}]},
-  {"id": "horario", "tipo": "escolha", "pergunta": "Qual o melhor horário para os seus 5 minutos com Deus?", "opcoes": [
-   {"t": "De manhã, antes do café", "v": "manha"}, {"t": "Na pausa da tarde", "v": "tarde"}, {"t": "À noite, antes de dormir", "v": "noite"}]},
-  {"id": "i1", "tipo": "info", "numero": "5 minutos", "titulo": "É tudo o que você precisa por dia", "texto": "Uma passagem para ler na sua Bíblia, uma reflexão curta, uma oração, uma prática para o dia e uma pergunta para o coração."},
-  {"id": "nome", "tipo": "texto", "pergunta": "Qual nome vai na capa do seu devocional?", "placeholder": "Ex.: Maria Aparecida", "min": 2},
-  {"id": "carregando", "tipo": "carregando", "titulo": "Preparando o seu devocional", "segundos": 6, "itens": ["Escolhendo as promessas para o seu momento", "Montando o seu plano de leitura", "Colocando o seu nome na capa"]},
-  {"id": "contato", "tipo": "dados", "campos": ["email", "whatsapp"], "pergunta": "{nome}, o seu versículo está pronto", "ajuda": "Para onde mando o seu devocional?", "botao": "Ver o meu versículo"}
+  {
+   "id": "momento",
+   "tipo": "escolha",
+   "pergunta": "O que mais pesa no seu coração neste fim de ano?",
+   "ajuda": "Vou escolher as promessas para isso.",
+   "opcoes": [
+    {
+     "e": "☁",
+     "t": "Ansiedade e preocupação",
+     "v": "ansiedade"
+    },
+    {
+     "e": "⌂",
+     "t": "A minha família",
+     "v": "familia"
+    },
+    {
+     "e": "✦",
+     "t": "Dinheiro e trabalho",
+     "v": "financas"
+    },
+    {
+     "e": "✚",
+     "t": "Saúde, minha ou de alguém",
+     "v": "saude"
+    },
+    {
+     "e": "♡",
+     "t": "Saudade de quem partiu",
+     "v": "luto"
+    },
+    {
+     "e": "☀",
+     "t": "Quero recomeçar",
+     "v": "recomeco"
+    }
+   ]
+  },
+  {
+   "id": "para_quem",
+   "tipo": "escolha",
+   "pergunta": "Para quem é este devocional?",
+   "opcoes": [
+    {
+     "t": "Para mim",
+     "v": "eu"
+    },
+    {
+     "t": "Para mim e o meu cônjuge",
+     "v": "casal"
+    },
+    {
+     "t": "Para a minha família",
+     "v": "familia"
+    },
+    {
+     "t": "Para dar de presente (Natal, aniversário)",
+     "v": "presente"
+    }
+   ]
+  },
+  {
+   "id": "tema",
+   "tipo": "escolha",
+   "pergunta": "Qual é o foco do seu ano com Deus?",
+   "ajuda": "Monto uma trilha de 12 meses para isso.",
+   "opcoes": [
+    {
+     "e": "✝",
+     "t": "Minha vida com Deus",
+     "v": "individual"
+    },
+    {
+     "e": "♡",
+     "t": "Nós dois: casamento e namoro",
+     "v": "casal"
+    },
+    {
+     "e": "✋",
+     "t": "Servir: igreja, ministério e chamado",
+     "v": "ministerio"
+    },
+    {
+     "e": "✦",
+     "t": "Finanças e trabalho",
+     "v": "financas"
+    }
+   ]
+  },
+  {
+   "id": "frequencia",
+   "tipo": "escolha",
+   "pergunta": "Como está a sua vida de oração hoje?",
+   "opcoes": [
+    {
+     "t": "Oro todo dia",
+     "v": "todo_dia"
+    },
+    {
+     "t": "Oro às vezes",
+     "v": "as_vezes"
+    },
+    {
+     "t": "Quero voltar a orar",
+     "v": "voltar"
+    }
+   ]
+  },
+  {
+   "id": "tradicao",
+   "tipo": "escolha",
+   "pergunta": "Qual é a sua caminhada de fé?",
+   "ajuda": "O jeito de orar do devocional segue a sua tradição.",
+   "opcoes": [
+    {
+     "t": "Católica",
+     "v": "catolica"
+    },
+    {
+     "t": "Evangélica / protestante",
+     "v": "evangelica"
+    },
+    {
+     "t": "Pentecostal",
+     "v": "pentecostal"
+    },
+    {
+     "t": "Ortodoxa",
+     "v": "ortodoxa"
+    },
+    {
+     "t": "Cristã, sem denominação",
+     "v": "cristao"
+    }
+   ]
+  },
+  {
+   "id": "horario",
+   "tipo": "escolha",
+   "pergunta": "Qual o melhor horário para os seus 5 minutos com Deus?",
+   "opcoes": [
+    {
+     "t": "De manhã, antes do café",
+     "v": "manha"
+    },
+    {
+     "t": "Na pausa da tarde",
+     "v": "tarde"
+    },
+    {
+     "t": "À noite, antes de dormir",
+     "v": "noite"
+    }
+   ]
+  },
+  {
+   "id": "i1",
+   "tipo": "info",
+   "numero": "5 minutos",
+   "titulo": "É tudo o que você precisa por dia",
+   "texto": "Uma passagem para ler na sua Bíblia, uma reflexão curta, uma oração, uma prática para o dia e uma pergunta para o coração."
+  },
+  {
+   "id": "nome",
+   "tipo": "texto",
+   "pergunta": "Qual nome vai na capa do seu devocional?",
+   "placeholder": "Ex.: Maria Aparecida",
+   "min": 2
+  },
+  {
+   "id": "carregando",
+   "tipo": "carregando",
+   "titulo": "Preparando o seu devocional",
+   "segundos": 6,
+   "itens": [
+    "Escolhendo as promessas para o seu momento",
+    "Montando o seu plano de leitura",
+    "Colocando o seu nome na capa"
+   ]
+  },
+  {
+   "id": "contato",
+   "tipo": "dados",
+   "campos": [
+    "email",
+    "whatsapp"
+   ],
+   "pergunta": "{nome}, o seu versículo está pronto",
+   "ajuda": "Para onde mando o seu devocional?",
+   "botao": "Ver o meu versículo"
+  }
  ],
- "resultado": {"selo": "Seu versículo para 2027", "inclui": ["Capa com o seu nome", "8 promessas para o que você está vivendo", "365 devocionais: passagem, reflexão, oração, prática e pergunta", "Plano de leitura para cada situação", "Página de compromisso para 2027", "PDF para ler no celular ou imprimir (A5)"], "botao": "Quero o meu devocional", "garantia": "7 dias. Se não abençoar a sua vida, devolvemos o valor.", "garantia_curta": "Garantia de 7 dias", "contador": false,
-  "faq": [{"p": "Como recebo?", "r": "Na hora, nesta tela, em PDF. Também mando no seu e-mail."},
-   {"p": "É de alguma igreja?", "r": "Não. É para toda família cristã, sem denominação."},
-   {"p": "Tem o texto da Bíblia?", "r": "Cada dia traz a passagem para você ler na sua Bíblia e a ideia dela com palavras simples."},
-   {"p": "Posso imprimir?", "r": "Sim, o PDF é em tamanho A5, bom para imprimir e encadernar."}]}
+ "resultado": {
+  "selo": "Seu versículo para 2027",
+  "inclui": [
+   "Capa com o seu nome",
+   "8 promessas para o que você está vivendo",
+   "Trilha de 12 meses para o seu foco do ano",
+   "O jeito de orar da sua tradição cristã",
+   "365 devocionais: passagem, reflexão, oração, prática e pergunta",
+   "Plano de leitura para cada situação",
+   "Página de compromisso para 2027",
+   "PDF para ler no celular ou imprimir (A5)"
+  ],
+  "botao": "Quero o meu devocional",
+  "garantia": "7 dias. Se não abençoar a sua vida, devolvemos o valor.",
+  "garantia_curta": "Garantia de 7 dias",
+  "contador": false,
+  "faq": [
+   {
+    "p": "Como recebo?",
+    "r": "Na hora, nesta tela, em PDF. Também mando no seu e-mail."
+   },
+   {
+    "p": "É de alguma igreja?",
+    "r": "É para toda família cristã. Você escolhe a sua caminhada (católica, evangélica, pentecostal, ortodoxa ou sem denominação) e o jeito de orar se adapta."
+   },
+   {
+    "p": "Tem o texto da Bíblia?",
+    "r": "Cada dia traz a passagem para você ler na sua Bíblia e a ideia dela com palavras simples."
+   },
+   {
+    "p": "Posso imprimir?",
+    "r": "Sim, o PDF é em tamanho A5, bom para imprimir e encadernar."
+   }
+  ]
+ }
 }
