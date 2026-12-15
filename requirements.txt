@@ -3,4 +3,4 @@ uvicorn==0.32.1
 httpx==0.28.1
 weasyprint==63.1
 pypdf==5.1.0
-produtos-core @ https://github.com/RangelTech/produtos-core/archive/refs/tags/v0.1.30.tar.gz
+produtos-core @ https://github.com/RangelTech/produtos-core/archive/refs/tags/v0.1.31.tar.gz
