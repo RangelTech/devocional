@@ -123,7 +123,7 @@ def previa(lead: dict) -> dict:
         trecho = f"Dia {a} · {dia['titulo']}\n" + ". ".join(frases[:2]).rstrip(".") + "…"
     return {"titulo": f"{nome}, o seu versículo para 2027", "subtitulo": f"{ref}: {ideia}",
             "destaques": [{"rotulo": "dias com Deus", "valor": "365"}, {"rotulo": "versículos para você", "valor": "8"},
-                          {"rotulo": "seu plano de leitura", "valor": f"dias {a}–{b}"}, {"rotulo": "minutos por dia", "valor": "5"}],
+                          {"rotulo": f"seu mês de leitura (dias {a} a {b})", "valor": MESES[m["mes"] - 1].capitalize()}, {"rotulo": "minutos por dia", "valor": "5"}],
             "texto": trecho or f"Separei 8 promessas para quem está passando por {m['nome']}.",
             "bloqueado": [{"titulo": f"As 8 promessas para {m['nome']}"}, {"titulo": "Seu plano de leitura de 2027"},
                           {"titulo": "365 devocionais com oração, prática e pergunta"}, {"titulo": f"Capa e compromisso com o nome {nome}"}]}
